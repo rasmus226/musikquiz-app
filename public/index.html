@@ -38,7 +38,13 @@
     button.reveal { background: #f59e0b; color: #111; }
     select { background: #2a2a2a; color: #fff; font-weight: 500; }
     #reader { margin-top: 12px; border-radius: 10px; overflow: hidden; }
-    #status { min-height: 24px; color: #cfcfcf; font-size: 0.95rem; margin: 10px 0 0; }
+    #status, #loginStatus {
+      min-height: 22px;
+      color: #cfcfcf;
+      font-size: 0.95rem;
+      margin: 10px 0 0;
+    }
+    #loginStatus { color: #fca5a5; }
     #revealBox {
       margin-top: 14px;
       padding: 14px;
@@ -58,6 +64,7 @@
     <section id="loginSection" class="card">
       <p>Log ind med Spotify Premium for at afspille kortene uden at afsløre sangen.</p>
       <button id="loginBtn">Log ind med Spotify</button>
+      <p id="loginStatus"></p>
     </section>
 
     <section id="appSection" class="hidden">
@@ -91,8 +98,8 @@
   </main>
 
   <script>
-    const CLIENT_ID = "I583f67d4705e474b8676e4cae3460a4f";
-    const REDIRECT_URI = window.location.origin + window.location.pathname;
+    const CLIENT_ID = "583f67d4705e474b8676e4cae3460a4f";
+    const REDIRECT_URI = "https://musikquiz-app.pages.dev/";
     const SCOPES = "user-read-playback-state user-modify-playback-state";
 
     const SHABAM_REGEX = /shabam\.dk\/link\/([A-Za-z0-9_-]+)/i;
@@ -105,6 +112,7 @@
     let isPlaying = false;
 
     const setStatus = (msg) => { el("status").textContent = msg; };
+    const setLoginStatus = (msg) => { el("loginStatus").textContent = msg; };
 
     function randomString(len) {
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -147,6 +155,7 @@
     }
 
     async function startLogin() {
+      setLoginStatus("");
       const verifier = randomString(64);
       const state = randomString(16);
       const challenge = base64Url(await sha256(verifier));
@@ -173,7 +182,7 @@
       const error = params.get("error");
       if (error) {
         window.history.replaceState({}, document.title, window.location.pathname);
-        setStatus(`Spotify-login afbrudt: ${error}`);
+        setLoginStatus(`Spotify-login afbrudt: ${error}`);
         return;
       }
       if (!code) return;
@@ -186,7 +195,7 @@
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!verifier || returnedState !== expectedState) {
-        alert("Login-tjek fejlede. Prøv at logge ind igen.");
+        setLoginStatus("Login-tjek fejlede. Prøv at logge ind igen.");
         return;
       }
 
@@ -203,7 +212,7 @@
       });
 
       if (!res.ok) {
-        alert("Kunne ikke færdiggøre Spotify-login.");
+        setLoginStatus(`Kunne ikke færdiggøre Spotify-login (${res.status}).`);
         return;
       }
       saveTokens(await res.json());
@@ -252,7 +261,7 @@
       try {
         const res = await spotifyFetch("/me/player/devices");
         if (!res.ok) {
-          setStatus("Kunne ikke hente Spotify-enheder.");
+          setStatus(`Kunne ikke hente Spotify-enheder (${res.status}).`);
           return;
         }
         const { devices = [] } = await res.json();
@@ -315,7 +324,7 @@
         throw new Error("Ingen aktiv Spotify-enhed fundet. Åbn Spotify på højttaleren/enheden og tryk Opdater enheder.");
       }
       if (res.status === 403) {
-        throw new Error("Afspilning afvist. Tjek Spotify Premium og din apps testbrugere.");
+        throw new Error("Afspilning afvist. Tjek Spotify Premium, app scopes og User Management.");
       }
       if (!res.ok && res.status !== 204) {
         throw new Error(`Spotify-fejl (${res.status}).`);
