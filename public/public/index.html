@@ -1,0 +1,2260 @@
+<!doctype html>
+<html lang="da" data-theme="default">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta id="metaThemeColor" name="theme-color" content="#090c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Musikquiz" />
+  <title>Skjult Musikquiz</title>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <script>
+    try {
+      const saved = localStorage.getItem("quiz_theme");
+      const valid = ["default","nytaar","jul","sommer","fest","dance","rock","sjov","foedselsdag","hygge"];
+      if (saved && valid.includes(saved)) {
+        document.documentElement.dataset.theme = saved;
+      }
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    /* ===========================
+       STANDARD (Spotify klub)
+       =========================== */
+    :root,
+    html[data-theme="default"] {
+      --bg: #090c10;
+      --bg-grad: radial-gradient(circle at 50% 0%, #111c17 0%, #090c10 62%);
+      --surface: rgba(20, 24, 32, 0.78);
+      --surface-strong: rgba(22, 27, 36, 0.96);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f6f8fa;
+      --muted: #9aa4b2;
+      --accent: #1ed760;
+      --accent-2: #14a447;
+      --accent-grad: linear-gradient(135deg, #25e668, #16b850);
+      --accent-ink: #05130a;
+      --accent-glow: rgba(30, 215, 96, 0.34);
+      --glow-1: #1ed760;
+      --glow-2: #6d28d9;
+      --glow-opacity: 0.28;
+      --reveal-accent: #f5b942;
+      --reveal-grad: linear-gradient(135deg, #ffd166, #d98d12);
+      --reveal-ink: #1c1202;
+      --reveal-glow: rgba(245, 185, 66, 0.28);
+      --reveal-soft: rgba(245, 185, 66, 0.14);
+      --reveal-border: rgba(245, 185, 66, 0.36);
+      --reveal-box-bg: linear-gradient(145deg, rgba(245, 185, 66, 0.14), rgba(20, 24, 32, 0.95) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #ffe08a, #f5b942);
+      --label-grad: linear-gradient(135deg, #22e366 0%, #108a56 58%, #0b3c32 100%);
+      --label-ink: #05130a;
+      --label-border: #0b0d12;
+      --eq-grad: linear-gradient(to top, #14a447, #25e668);
+      --eq-speed: 0.9s;
+      --spin-speed: 4.2s;
+      --danger: #f87171;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --pattern: none;
+    }
+
+    /* ===========================
+       NYTÅR (Champagne & midnat)
+       =========================== */
+    html[data-theme="nytaar"] {
+      --bg: #070914;
+      --bg-grad: radial-gradient(circle at 50% -10%, #1c1a33 0%, #090b18 52%, #05060d 100%);
+      --surface: rgba(18, 21, 38, 0.78);
+      --surface-strong: rgba(20, 24, 44, 0.96);
+      --border: rgba(250, 204, 21, 0.2);
+      --text: #fbf9f1;
+      --muted: #b0b3c6;
+      --accent: #facc15;
+      --accent-2: #ca8a04;
+      --accent-grad: linear-gradient(135deg, #fef08a 0%, #f5b942 52%, #ca8a04 100%);
+      --accent-ink: #191202;
+      --accent-glow: rgba(250, 204, 21, 0.38);
+      --glow-1: #fbbf24;
+      --glow-2: #94a3b8;
+      --glow-opacity: 0.32;
+      --reveal-accent: #e2e8f0;
+      --reveal-grad: linear-gradient(135deg, #f8fafc, #94a3b8);
+      --reveal-ink: #0f172a;
+      --reveal-glow: rgba(226, 232, 240, 0.28);
+      --reveal-soft: rgba(226, 232, 240, 0.14);
+      --reveal-border: rgba(226, 232, 240, 0.38);
+      --reveal-box-bg: linear-gradient(145deg, rgba(250, 204, 21, 0.14), rgba(14, 17, 34, 0.96) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #fef9c3, #facc15, #f8fafc);
+      --label-grad: conic-gradient(from 0deg, #fef08a, #ca8a04, #fde68a, #a16207, #fef08a);
+      --label-ink: #191202;
+      --label-border: #1e1b2e;
+      --eq-grad: linear-gradient(to top, #ca8a04, #fef08a);
+      --eq-speed: 0.85s;
+      --spin-speed: 4s;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --pattern: radial-gradient(rgba(255, 245, 200, 0.18) 1px, transparent 1px);
+    }
+
+    /* ===========================
+       JUL (Gran, rød & juleguld)
+       =========================== */
+    html[data-theme="jul"] {
+      --bg: #08150f;
+      --bg-grad: radial-gradient(circle at 50% 0%, #143324 0%, #091710 58%, #070d0a 100%);
+      --surface: rgba(14, 29, 22, 0.8);
+      --surface-strong: rgba(16, 33, 25, 0.96);
+      --border: rgba(251, 191, 36, 0.18);
+      --text: #fbf7f0;
+      --muted: #a6b9ad;
+      --accent: #ef4444;
+      --accent-2: #b91c1c;
+      --accent-grad: linear-gradient(135deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+      --accent-ink: #ffffff;
+      --accent-glow: rgba(220, 38, 38, 0.42);
+      --glow-1: #dc2626;
+      --glow-2: #16a34a;
+      --glow-opacity: 0.34;
+      --reveal-accent: #fbbf24;
+      --reveal-grad: linear-gradient(135deg, #fde68a, #d97706);
+      --reveal-ink: #1f1202;
+      --reveal-glow: rgba(251, 191, 36, 0.32);
+      --reveal-soft: rgba(251, 191, 36, 0.14);
+      --reveal-border: rgba(251, 191, 36, 0.4);
+      --reveal-box-bg: linear-gradient(145deg, rgba(220, 38, 38, 0.18), rgba(11, 24, 18, 0.96) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #fef08a, #f59e0b);
+      --label-grad: radial-gradient(circle, #ef4444 0 58%, #15803d 60% 100%);
+      --label-ink: #fff8ee;
+      --label-border: #fbbf24;
+      --eq-grad: linear-gradient(to top, #15803d, #dc2626, #fde047);
+      --eq-speed: 1.05s;
+      --spin-speed: 4.8s;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --pattern: none;
+    }
+
+    /* ===========================
+       SOMMER (Solnedgang & lagune)
+       =========================== */
+    html[data-theme="sommer"] {
+      --bg: #07202b;
+      --bg-grad: linear-gradient(165deg, #0d3b4d 0%, #0a2533 48%, #261629 100%);
+      --surface: rgba(11, 36, 48, 0.76);
+      --surface-strong: rgba(13, 40, 54, 0.96);
+      --border: rgba(103, 232, 249, 0.18);
+      --text: #f7fdff;
+      --muted: #9ac5d2;
+      --accent: #fb923c;
+      --accent-2: #ea580c;
+      --accent-grad: linear-gradient(135deg, #fde047 0%, #fb923c 55%, #f43f5e 100%);
+      --accent-ink: #1e0f02;
+      --accent-glow: rgba(251, 146, 60, 0.38);
+      --glow-1: #fb923c;
+      --glow-2: #06b6d4;
+      --glow-opacity: 0.34;
+      --reveal-accent: #22d3ee;
+      --reveal-grad: linear-gradient(135deg, #67e8f9, #0891b2);
+      --reveal-ink: #031a21;
+      --reveal-glow: rgba(34, 211, 238, 0.32);
+      --reveal-soft: rgba(34, 211, 238, 0.14);
+      --reveal-border: rgba(34, 211, 238, 0.38);
+      --reveal-box-bg: linear-gradient(145deg, rgba(251, 146, 60, 0.16), rgba(9, 34, 46, 0.96) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #fef08a, #fb923c);
+      --label-grad: linear-gradient(135deg, #fde047 0%, #fb923c 52%, #06b6d4 100%);
+      --label-ink: #1d1203;
+      --label-border: #0a2533;
+      --eq-grad: linear-gradient(to top, #06b6d4, #fde047, #fb7185);
+      --eq-speed: 0.85s;
+      --spin-speed: 4s;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --pattern: none;
+    }
+
+    /* ===========================
+       FEST (Magenta, lilla & guld)
+       =========================== */
+    html[data-theme="fest"] {
+      --bg: #0e0720;
+      --bg-grad: radial-gradient(circle at 20% 0%, #2e1065 0%, #120829 52%, #0b0517 100%);
+      --surface: rgba(29, 14, 54, 0.78);
+      --surface-strong: rgba(33, 17, 61, 0.96);
+      --border: rgba(244, 114, 182, 0.22);
+      --text: #fff7fc;
+      --muted: #c2b0da;
+      --accent: #ec4899;
+      --accent-2: #a855f7;
+      --accent-grad: linear-gradient(135deg, #f472b6 0%, #ec4899 48%, #9333ea 100%);
+      --accent-ink: #ffffff;
+      --accent-glow: rgba(236, 72, 153, 0.42);
+      --glow-1: #ec4899;
+      --glow-2: #22d3ee;
+      --glow-opacity: 0.34;
+      --reveal-accent: #fbbf24;
+      --reveal-grad: linear-gradient(135deg, #fde047, #f59e0b);
+      --reveal-ink: #1f1302;
+      --reveal-glow: rgba(251, 191, 36, 0.32);
+      --reveal-soft: rgba(251, 191, 36, 0.14);
+      --reveal-border: rgba(251, 191, 36, 0.4);
+      --reveal-box-bg: linear-gradient(145deg, rgba(236, 72, 153, 0.2), rgba(22, 11, 42, 0.96) 60%);
+      --reveal-year-grad: linear-gradient(135deg, #fef08a, #f472b6);
+      --label-grad: linear-gradient(135deg, #f472b6 0%, #a855f7 52%, #22d3ee 100%);
+      --label-ink: #140524;
+      --label-border: #170a2f;
+      --eq-grad: linear-gradient(to top, #9333ea, #ec4899, #22d3ee);
+      --eq-speed: 0.72s;
+      --spin-speed: 3.4s;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --pattern: none;
+    }
+
+    /* ===========================
+       DANCE PARTY (Neon & disco)
+       =========================== */
+    html[data-theme="dance"] {
+      --bg: #050410;
+      --bg-grad: radial-gradient(circle at 50% 0%, #141236 0%, #070516 58%, #04020b 100%);
+      --surface: rgba(14, 12, 34, 0.8);
+      --surface-strong: rgba(16, 14, 38, 0.96);
+      --border: rgba(0, 245, 212, 0.22);
+      --text: #f3ffff;
+      --muted: #9aa7c7;
+      --accent: #00f5d4;
+      --accent-2: #06b6d4;
+      --accent-grad: linear-gradient(135deg, #00f5d4 0%, #22d3ee 52%, #3b82f6 100%);
+      --accent-ink: #03141a;
+      --accent-glow: rgba(0, 245, 212, 0.44);
+      --glow-1: #00f5d4;
+      --glow-2: #f43f5e;
+      --glow-opacity: 0.38;
+      --reveal-accent: #f472b6;
+      --reveal-grad: linear-gradient(135deg, #f472b6, #c026d3);
+      --reveal-ink: #ffffff;
+      --reveal-glow: rgba(232, 121, 249, 0.38);
+      --reveal-soft: rgba(244, 114, 182, 0.16);
+      --reveal-border: rgba(244, 114, 182, 0.42);
+      --reveal-box-bg: linear-gradient(145deg, rgba(0, 245, 212, 0.15), rgba(16, 10, 38, 0.96) 56%);
+      --reveal-year-grad: linear-gradient(135deg, #00f5d4, #e879f9);
+      --label-grad: conic-gradient(from 0deg, #00f5d4, #3b82f6, #a855f7, #f43f5e, #facc15, #00f5d4);
+      --label-ink: #050512;
+      --label-border: #0a0920;
+      --eq-grad: linear-gradient(to top, #a855f7, #f43f5e, #00f5d4);
+      --eq-speed: 0.55s;
+      --spin-speed: 2.7s;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --pattern:
+        linear-gradient(rgba(0, 245, 212, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
+    }
+
+    /* ===========================
+       ROCK (Scene, amp & gløder)
+       =========================== */
+    html[data-theme="rock"] {
+      --bg: #0b0707;
+      --bg-grad: radial-gradient(circle at 50% 0%, #2b0f0f 0%, #100808 56%, #070505 100%);
+      --surface: rgba(24, 17, 17, 0.86);
+      --surface-strong: rgba(28, 20, 20, 0.97);
+      --border: rgba(239, 68, 68, 0.24);
+      --text: #f8f5f2;
+      --muted: #b0a29d;
+      --accent: #ef4444;
+      --accent-2: #b91c1c;
+      --accent-grad: linear-gradient(135deg, #f97316 0%, #ef4444 50%, #991b1b 100%);
+      --accent-ink: #ffffff;
+      --accent-glow: rgba(239, 68, 68, 0.44);
+      --glow-1: #ef4444;
+      --glow-2: #f97316;
+      --glow-opacity: 0.34;
+      --reveal-accent: #fb923c;
+      --reveal-grad: linear-gradient(135deg, #fed7aa, #ea580c);
+      --reveal-ink: #1f0a02;
+      --reveal-glow: rgba(249, 115, 22, 0.34);
+      --reveal-soft: rgba(249, 115, 22, 0.14);
+      --reveal-border: rgba(249, 115, 22, 0.42);
+      --reveal-box-bg: linear-gradient(145deg, rgba(239, 68, 68, 0.18), rgba(20, 14, 14, 0.97) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #fed7aa, #f97316, #ef4444);
+      --label-grad: linear-gradient(135deg, #ef4444 0%, #7f1d1d 55%, #1c1917 100%);
+      --label-ink: #fef2f2;
+      --label-border: #d6d3d1;
+      --eq-grad: linear-gradient(to top, #991b1b, #ef4444, #fb923c);
+      --eq-speed: 0.62s;
+      --spin-speed: 3.1s;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --pattern: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.022) 0px,
+        rgba(255, 255, 255, 0.022) 2px,
+        transparent 2px,
+        transparent 10px
+      );
+    }
+
+    /* ===========================
+       SJOV OG BALLADE (Farver & spræl)
+       =========================== */
+    html[data-theme="sjov"] {
+      --bg: #160a2b;
+      --bg-grad: radial-gradient(circle at 80% 0%, #2d145c 0%, #160a2b 58%, #100622 100%);
+      --surface: rgba(34, 18, 62, 0.8);
+      --surface-strong: rgba(38, 20, 68, 0.96);
+      --border: rgba(163, 230, 53, 0.24);
+      --text: #fffef5;
+      --muted: #c8b8eb;
+      --accent: #a3e635;
+      --accent-2: #65a30d;
+      --accent-grad: linear-gradient(135deg, #fde047 0%, #a3e635 55%, #22c55e 100%);
+      --accent-ink: #112004;
+      --accent-glow: rgba(163, 230, 53, 0.42);
+      --glow-1: #a3e635;
+      --glow-2: #f472b6;
+      --glow-opacity: 0.36;
+      --reveal-accent: #f472b6;
+      --reveal-grad: linear-gradient(135deg, #f9a8d4, #ec4899);
+      --reveal-ink: #240415;
+      --reveal-glow: rgba(244, 114, 182, 0.36);
+      --reveal-soft: rgba(244, 114, 182, 0.16);
+      --reveal-border: rgba(244, 114, 182, 0.44);
+      --reveal-box-bg: linear-gradient(145deg, rgba(163, 230, 53, 0.14), rgba(32, 16, 58, 0.96) 56%);
+      --reveal-year-grad: linear-gradient(135deg, #fde047, #a3e635, #38bdf8);
+      --label-grad: conic-gradient(from 0deg, #facc15, #f472b6, #38bdf8, #a3e635, #facc15);
+      --label-ink: #160a2b;
+      --label-border: #fffef5;
+      --eq-grad: linear-gradient(to top, #38bdf8, #f472b6, #fde047);
+      --eq-speed: 0.65s;
+      --spin-speed: 3.6s;
+      --radius-lg: 30px;
+      --radius-md: 22px;
+      --pattern: radial-gradient(rgba(56, 189, 248, 0.12) 1.5px, transparent 1.5px);
+    }
+
+    /* ===========================
+       FØDSELSDAG (Balloner & hurra)
+       =========================== */
+    html[data-theme="foedselsdag"] {
+      --bg: #100d24;
+      --bg-grad: radial-gradient(circle at 30% 0%, #2b1a4d 0%, #110d28 56%, #0c091c 100%);
+      --surface: rgba(26, 20, 52, 0.8);
+      --surface-strong: rgba(28, 22, 58, 0.96);
+      --border: rgba(251, 113, 133, 0.24);
+      --text: #fff9fa;
+      --muted: #c2b6d8;
+      --accent: #fb7185;
+      --accent-2: #e11d48;
+      --accent-grad: linear-gradient(135deg, #fda4af 0%, #fb7185 48%, #e11d48 100%);
+      --accent-ink: #ffffff;
+      --accent-glow: rgba(251, 113, 133, 0.42);
+      --glow-1: #fb7185;
+      --glow-2: #38bdf8;
+      --glow-opacity: 0.34;
+      --reveal-accent: #fbbf24;
+      --reveal-grad: linear-gradient(135deg, #fef08a, #eab308);
+      --reveal-ink: #1e1402;
+      --reveal-glow: rgba(250, 204, 21, 0.34);
+      --reveal-soft: rgba(250, 204, 21, 0.15);
+      --reveal-border: rgba(250, 204, 21, 0.42);
+      --reveal-box-bg: linear-gradient(145deg, rgba(251, 113, 133, 0.18), rgba(21, 16, 44, 0.96) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #fef08a, #fb7185);
+      --label-grad: linear-gradient(135deg, #fde047 0%, #fb7185 52%, #38bdf8 100%);
+      --label-ink: #240814;
+      --label-border: #fff1f2;
+      --eq-grad: linear-gradient(to top, #38bdf8, #fb7185, #fde047);
+      --eq-speed: 0.8s;
+      --spin-speed: 3.9s;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --pattern: none;
+    }
+
+    /* ===========================
+       HYGGE (Stearinlys & træ)
+       =========================== */
+    html[data-theme="hygge"] {
+      --bg: #140f0c;
+      --bg-grad: radial-gradient(circle at 50% 0%, #2f1f14 0%, #16100c 58%, #0f0b09 100%);
+      --surface: rgba(33, 24, 19, 0.82);
+      --surface-strong: rgba(38, 28, 22, 0.96);
+      --border: rgba(253, 230, 138, 0.16);
+      --text: #fbf3e6;
+      --muted: #bda996;
+      --accent: #f59e0b;
+      --accent-2: #b45309;
+      --accent-grad: linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #c2785c 100%);
+      --accent-ink: #211204;
+      --accent-glow: rgba(245, 158, 11, 0.34);
+      --glow-1: #f59e0b;
+      --glow-2: #c2785c;
+      --glow-opacity: 0.3;
+      --reveal-accent: #fde68a;
+      --reveal-grad: linear-gradient(135deg, #fef3c7, #d6b88d);
+      --reveal-ink: #23170d;
+      --reveal-glow: rgba(253, 230, 138, 0.24);
+      --reveal-soft: rgba(253, 230, 138, 0.13);
+      --reveal-border: rgba(253, 230, 138, 0.34);
+      --reveal-box-bg: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(29, 20, 15, 0.96) 58%);
+      --reveal-year-grad: linear-gradient(135deg, #fef3c7, #f59e0b);
+      --label-grad: linear-gradient(135deg, #fde68a 0%, #d97706 52%, #7c3f2c 100%);
+      --label-ink: #211204;
+      --label-border: #1e150f;
+      --eq-grad: linear-gradient(to top, #b45309, #fbbf24, #fef3c7);
+      --eq-speed: 1.35s;
+      --spin-speed: 6s;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --pattern: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Ambient baggrund + mønster */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--bg-grad);
+      transition: background 0.4s ease;
+    }
+    .ambient-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: var(--pattern);
+      background-size: 28px 28px;
+      opacity: 0.7;
+    }
+    .ambient::before,
+    .ambient::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(92px);
+      opacity: var(--glow-opacity);
+      animation: drift 14s ease-in-out infinite alternate;
+      transition: background 0.45s ease, opacity 0.45s ease;
+    }
+    .ambient::before {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, var(--glow-1), transparent 70%);
+      top: -100px;
+      left: -85px;
+    }
+    .ambient::after {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, var(--glow-2), transparent 70%);
+      bottom: -115px;
+      right: -95px;
+      animation-delay: -7s;
+    }
+    html[data-theme="hygge"] .ambient::before {
+      animation: candleFlicker 4.8s ease-in-out infinite;
+    }
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 0.24; transform: scale(0.96); }
+      35% { opacity: 0.36; transform: scale(1.04); }
+      65% { opacity: 0.28; transform: scale(0.99); }
+      82% { opacity: 0.34; transform: scale(1.03); }
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(26px, 22px) scale(1.12); }
+    }
+
+    /* Tema-effektlag (sne, konfetti, bobler, gløder m.m.) */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      transition: opacity 0.3s ease;
+    }
+    body.is-scanning .fx-layer { opacity: 0.16; }
+
+    .fx-item {
+      position: absolute;
+      user-select: none;
+      will-change: transform, opacity;
+      line-height: 1;
+    }
+    .fx-fall {
+      top: -40px;
+      animation: fxFall linear infinite;
+    }
+    .fx-rise {
+      bottom: -44px;
+      animation: fxRise linear infinite;
+    }
+    .fx-twinkle {
+      animation: fxTwinkle ease-in-out infinite;
+    }
+    .fx-confetti {
+      width: 7px;
+      height: 12px;
+      border-radius: 2px;
+    }
+    .fx-ember {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .fx-mote {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      filter: blur(1px);
+      box-shadow: 0 0 12px currentColor;
+    }
+    @keyframes fxFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: var(--fx-op, 0.7); }
+      86% { opacity: var(--fx-op, 0.7); }
+      100% { transform: translate3d(var(--fx-drift, 24px), 112vh, 0) rotate(var(--fx-rot, 240deg)); opacity: 0; }
+    }
+    @keyframes fxRise {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+      14% { opacity: var(--fx-op, 0.65); }
+      85% { opacity: var(--fx-op, 0.65); }
+      100% { transform: translate3d(var(--fx-drift, 18px), -114vh, 0) rotate(var(--fx-rot, 40deg)); opacity: 0; }
+    }
+    @keyframes fxTwinkle {
+      0%, 100% { opacity: 0.1; transform: scale(0.7) rotate(0deg); }
+      50% { opacity: var(--fx-op, 0.75); transform: scale(1.15) rotate(18deg); }
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--bg) 0 22%, var(--accent) 24% 35%, #171b22 37% 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 18px var(--accent-glow);
+      flex-shrink: 0;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    .brand-title {
+      font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    html[data-theme="rock"] .brand-title,
+    html[data-theme="rock"] #loginSection h1 {
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.3s ease;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .theme-pill {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .theme-pill-login {
+      margin: 0 auto 20px;
+      padding: 0 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      height: 36px;
+    }
+
+    .device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      max-width: 126px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .device-pill span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .device-pill svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Glass cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transition: background 0.35s ease, border-color 0.35s ease, border-radius 0.3s ease;
+    }
+
+    /* Generelle knapper */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--accent-grad);
+      color: var(--accent-ink);
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px var(--accent-glow);
+    }
+    .btn-primary svg { width: 20px; height: 20px; }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .btn-danger-link {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      width: 100%;
+    }
+    .btn-danger-link:hover { color: var(--danger); background: rgba(248, 113, 113, 0.08); }
+
+    /* Login-skærm */
+    #loginSection {
+      margin: auto 0;
+      padding: 28px 24px 28px;
+      text-align: center;
+    }
+    .hero-vinyl {
+      width: 146px;
+      height: 146px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      position: relative;
+      background: repeating-radial-gradient(
+        circle at center,
+        #181c24 0px,
+        #181c24 2px,
+        #0b0d12 3px,
+        #12161d 4.5px
+      );
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        0 0 0 2px var(--border),
+        0 0 42px var(--accent-glow);
+      display: grid;
+      place-items: center;
+      animation: spin 16s linear infinite;
+    }
+    .hero-label {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--label-grad);
+      border: 3px solid var(--label-border);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+    }
+    #heroVinylSymbol {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--label-ink);
+      line-height: 1;
+    }
+    #loginSection h1 {
+      font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+    }
+    #loginSection p.lead {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin: 0 0 24px;
+    }
+    #loginStatus {
+      margin: 14px 0 0;
+      font-size: 0.88rem;
+      color: var(--danger);
+      min-height: 20px;
+    }
+
+    /* Enhedsskuffe */
+    #devicePanel {
+      padding: 16px;
+      margin-bottom: 14px;
+      animation: slideDown 0.22s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #devicePanel label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 12, 16, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 500;
+      outline: none;
+    }
+    .panel-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Hovedscene */
+    .app-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .stage-card {
+      padding: 20px 18px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Status-pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 22px;
+      max-width: 100%;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    #appSection[data-state="playing"] .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+    #appSection[data-state="loading"] .status-dot,
+    #appSection[data-state="scanning"] .status-dot {
+      background: var(--reveal-accent);
+      box-shadow: 0 0 10px var(--reveal-accent);
+      animation: dotPulse 0.9s ease-in-out infinite;
+    }
+    #appSection[data-state="error"] .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    /* Vinylplade */
+    #vinylStage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 4px;
+    }
+    .vinyl-wrap {
+      position: relative;
+      width: min(214px, 58vw);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+    html[data-theme="sjov"] #appSection[data-state="playing"] .vinyl-wrap {
+      animation: funBop 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes funBop {
+      from { transform: scale(0.98) rotate(-2deg); }
+      to { transform: scale(1.04) rotate(2deg); }
+    }
+
+    .vinyl-halo {
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow), transparent 68%);
+      opacity: 0.2;
+      transition: opacity 0.35s ease, transform 0.35s ease, background 0.35s ease;
+      pointer-events: none;
+    }
+    #appSection[data-state="playing"] .vinyl-halo {
+      opacity: 0.95;
+      animation: haloBreath 2.2s ease-in-out infinite;
+    }
+    html[data-theme="dance"] #appSection[data-state="playing"] .vinyl-halo {
+      animation-duration: 0.9s;
+    }
+    @keyframes haloBreath {
+      0%, 100% { transform: scale(0.95); opacity: 0.62; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .vinyl-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        circle at center,
+        #181c23 0px,
+        #181c23 2px,
+        #090b0f 3.5px,
+        #12161c 5px
+      );
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      animation: spin var(--spin-speed) linear infinite;
+      animation-play-state: paused;
+    }
+    #appSection[data-state="playing"] .vinyl-disc {
+      animation-play-state: running;
+    }
+    #appSection[data-state="loading"] .vinyl-disc {
+      animation-duration: 1.4s;
+      animation-play-state: running;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 30deg,
+        transparent 0deg 38deg,
+        rgba(255, 255, 255, 0.13) 55deg,
+        transparent 80deg 210deg,
+        rgba(255, 255, 255, 0.1) 235deg,
+        transparent 260deg 360deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-label {
+      position: relative;
+      width: 40%;
+      height: 40%;
+      border-radius: 50%;
+      background: var(--label-grad);
+      border: 4px solid var(--label-border);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    .vinyl-label::after {
+      content: "";
+      position: absolute;
+      top: 9%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    #vinylLabelSymbol {
+      font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--label-ink);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    /* Equalizer */
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      height: 28px;
+      margin-top: 22px;
+    }
+    .equalizer span {
+      width: 5px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--eq-grad);
+      opacity: 0.35;
+      transition: opacity 0.25s ease, height 0.25s ease, background 0.3s ease;
+    }
+    #appSection[data-state="playing"] .equalizer span {
+      opacity: 1;
+      animation: eqBounce var(--eq-speed) ease-in-out infinite;
+    }
+    .equalizer span:nth-child(2) { animation-delay: 0.15s; }
+    .equalizer span:nth-child(3) { animation-delay: 0.35s; }
+    .equalizer span:nth-child(4) { animation-delay: 0.1s; }
+    .equalizer span:nth-child(5) { animation-delay: 0.28s; }
+    @keyframes eqBounce {
+      0%, 100% { height: 7px; }
+      50% { height: 26px; }
+    }
+
+    /* QR-scanner */
+    #scannerStage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      max-width: 290px;
+      aspect-ratio: 1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #05070a;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    #reader {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+    }
+    #reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      display: block !important;
+    }
+    #qr-shaded-region { display: none !important; }
+
+    .corner {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border: 3.5px solid var(--accent);
+      pointer-events: none;
+      z-index: 5;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+    .corner.tl { top: 18px; left: 18px; border-right: none; border-bottom: none; border-radius: 10px 0 0 0; }
+    .corner.tr { top: 18px; right: 18px; border-left: none; border-bottom: none; border-radius: 0 10px 0 0; }
+    .corner.bl { bottom: 18px; left: 18px; border-right: none; border-top: none; border-radius: 0 0 0 10px; }
+    .corner.br { bottom: 18px; right: 18px; border-left: none; border-top: none; border-radius: 0 0 10px 0; }
+
+    .scan-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 12px var(--accent);
+      pointer-events: none;
+      z-index: 5;
+      animation: scanMove 2.2s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0%, 100% { top: 26px; }
+      50% { top: calc(100% - 28px); }
+    }
+
+    /* Afspiller-kontroller */
+    #playerControls {
+      padding: 16px;
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-circle {
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    #restartBtn {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    #restartBtn svg { width: 20px; height: 20px; }
+
+    #togglePlayBtn {
+      width: 62px;
+      height: 62px;
+      background: var(--accent-grad);
+      color: var(--accent-ink);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+    #togglePlayBtn svg { width: 26px; height: 26px; }
+
+    #revealBtn {
+      flex: 1;
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--reveal-grad);
+      color: var(--reveal-ink);
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px var(--reveal-glow);
+    }
+    #revealBtn svg { width: 18px; height: 18px; }
+    #revealBtn.revealed {
+      background: var(--reveal-soft);
+      color: var(--reveal-accent);
+      border: 1px solid var(--reveal-border);
+      box-shadow: none;
+    }
+
+    /* Afsløringskort */
+    #revealBox {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--reveal-box-bg);
+      border: 1px solid var(--reveal-border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+    #revealBox.is-revealed {
+      animation: revealPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes revealPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #songCover {
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .reveal-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    #songYear {
+      font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: var(--reveal-year-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    #songTitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 6px;
+      line-height: 1.25;
+      word-wrap: break-word;
+    }
+    #songArtist {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Bundknap */
+    .scan-dock {
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* Tema-vælger modal */
+    .theme-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 14px max(18px, env(safe-area-inset-bottom));
+    }
+    .theme-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .theme-sheet {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      padding: 18px 16px 20px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .theme-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+    .theme-sheet-head h2 {
+      font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .theme-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .theme-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+      text-align: left;
+      position: relative;
+    }
+    .theme-option[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 20px var(--accent-glow);
+    }
+    .theme-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.12rem;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+    .theme-option-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .theme-option-name {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .theme-option-vibe {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 600px) {
+      .theme-modal { align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .fx-layer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-pattern"></div>
+  </div>
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+  <main>
+    <!-- Login-skærm -->
+    <section id="loginSection" class="card">
+      <button id="themeBtnLogin" class="theme-pill theme-pill-login" type="button" aria-label="Vælg tema">
+        <span id="themeIconLogin">🎵</span>
+        <span id="themeLabelLogin">Tema: Standard</span>
+      </button>
+      <div class="hero-vinyl" aria-hidden="true">
+        <div class="hero-label">
+          <span id="heroVinylSymbol">♪</span>
+        </div>
+      </div>
+      <h1>Skjult Musikquiz</h1>
+      <p class="lead">Scan kortet, afspil sangen uden spoilers, og afslør årstal, titel og kunstner når alle har gættet.</p>
+      <button id="loginBtn" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.59 14.42a.62.62 0 0 1-.86.21c-2.36-1.44-5.33-1.77-8.83-.97a.63.63 0 0 1-.28-1.22c3.83-.87 7.11-.5 9.76 1.12a.62.62 0 0 1 .21.86Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.7-1.66-6.82-2.14-10.01-1.17a.78.78 0 1 1-.46-1.5c3.65-1.11 8.19-.57 11.29 1.33a.78.78 0 0 1 .25 1.08Zm.1-2.83c-3.24-1.92-8.58-2.1-11.67-1.16a.94.94 0 1 1-.54-1.8c3.55-1.08 9.45-.87 13.17 1.34a.94.94 0 1 1-.96 1.62Z"/>
+        </svg>
+        Log ind med Spotify
+      </button>
+      <p id="loginStatus"></p>
+    </section>
+
+    <!-- Selve appen -->
+    <section id="appSection" class="app-stack hidden" data-state="idle">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true"></div>
+          <div style="min-width:0;">
+            <div class="brand-title">Skjult Musikquiz</div>
+            <div id="brandSub" class="brand-sub">Live med Spotify</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeBtnApp" class="theme-pill" type="button" title="Vælg tema" aria-label="Vælg tema">
+            <span id="themeIconApp">🎵</span>
+          </button>
+          <button id="deviceToggleBtn" class="device-pill" type="button" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="3"/>
+              <circle cx="12" cy="14" r="4"/>
+              <circle cx="12" cy="6" r="1" fill="currentColor"/>
+            </svg>
+            <span id="deviceBadgeText">Enhed</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Skjult enhedsvælger / log ud -->
+      <div id="devicePanel" class="card hidden">
+        <label for="deviceSelect">Afspilningsenhed</label>
+        <select id="deviceSelect">
+          <option value="">Aktiv Spotify-enhed</option>
+        </select>
+        <div class="panel-actions">
+          <button id="refreshDevicesBtn" class="btn-ghost" type="button">Opdater enheder</button>
+        </div>
+        <button id="logoutBtn" class="btn-danger-link" type="button">Log ud af Spotify</button>
+      </div>
+
+      <!-- Scene: vinyl eller scanner -->
+      <div class="card stage-card">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status">Klar til at scanne et kort</span>
+        </div>
+
+        <div id="vinylStage">
+          <div class="vinyl-wrap">
+            <div class="vinyl-halo" aria-hidden="true"></div>
+            <div id="vinylDisc" class="vinyl-disc">
+              <div class="vinyl-sheen" aria-hidden="true"></div>
+              <div class="vinyl-label">
+                <span id="vinylLabelSymbol">???</span>
+              </div>
+            </div>
+          </div>
+          <div class="equalizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div id="scannerStage" class="hidden">
+          <div class="scanner-frame">
+            <div id="reader"></div>
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <span class="scan-line" aria-hidden="true"></span>
+          </div>
+          <button id="stopScanBtn" class="btn-ghost" type="button">Luk kamera</button>
+        </div>
+      </div>
+
+      <!-- Afspilning & Afslør -->
+      <div id="playerControls" class="card hidden">
+        <div class="controls-row">
+          <button id="restartBtn" class="btn-circle" type="button" title="Start forfra" aria-label="Start sangen forfra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+
+          <button id="togglePlayBtn" class="btn-circle" type="button" aria-label="Pause">
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5"/>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/>
+            </svg>
+            <svg id="playIcon" class="hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.8v14.4a1 1 0 0 0 1.52.85l11.6-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8Z"/>
+            </svg>
+          </button>
+
+          <button id="revealBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span id="revealBtnText">Afslør sang</span>
+          </button>
+        </div>
+
+        <div id="revealBox" class="hidden">
+          <img id="songCover" class="hidden" alt="Albumcover" />
+          <div class="reveal-meta">
+            <div id="songYear"></div>
+            <div id="songTitle"></div>
+            <div id="songArtist"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fast bundknap til næste scan -->
+      <div class="scan-dock">
+        <button id="scanBtn" class="btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <rect x="7" y="7" width="4" height="4" rx="0.6"/>
+            <rect x="13" y="7" width="4" height="4" rx="0.6"/>
+            <rect x="7" y="13" width="4" height="4" rx="0.6"/>
+            <path d="M13 13h4v4h-4"/>
+          </svg>
+          Scan næste kort
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tema-vælger -->
+  <div id="themeModal" class="theme-modal hidden" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+    <div id="themeBackdrop" class="theme-backdrop"></div>
+    <div class="theme-sheet">
+      <div class="theme-sheet-head">
+        <h2 id="themeModalTitle">Vælg tema</h2>
+        <button id="themeCloseBtn" class="theme-close" type="button" aria-label="Luk">×</button>
+      </div>
+      <div id="themeGrid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const CLIENT_ID = "583f67d4705e474b8676e4cae3460a4f";
+    const REDIRECT_URI = "https://musikquiz-app.pages.dev/";
+    const SCOPES = "user-read-playback-state user-modify-playback-state";
+
+    const SHABAM_REGEX = /shabam\.dk\/link\/([A-Za-z0-9_-]+)/i;
+    const SPOTIFY_REGEX = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]+)/i;
+
+    const el = (id) => document.getElementById(id);
+
+    const THEMES = {
+      default: {
+        name: "Standard",
+        vibe: "Klassisk klubstil",
+        icon: "🎵",
+        symbol: "???",
+        hero: "♪",
+        sub: "Live med Spotify",
+        meta: "#090c10",
+        swatch: "linear-gradient(135deg, #25e668, #14532d)",
+        fx: "none",
+      },
+      nytaar: {
+        name: "Nytår",
+        vibe: "Guld & champagne",
+        icon: "🥂",
+        symbol: "🥂",
+        hero: "🥂",
+        sub: "Godt nytår • Spotify",
+        meta: "#070914",
+        swatch: "linear-gradient(135deg, #fef08a, #ca8a04)",
+        fx: "nytaar",
+      },
+      jul: {
+        name: "Jul",
+        vibe: "Sne & gran",
+        icon: "🎄",
+        symbol: "🎄",
+        hero: "🎄",
+        sub: "Glædelig jul • Spotify",
+        meta: "#08150f",
+        swatch: "linear-gradient(135deg, #dc2626, #15803d)",
+        fx: "jul",
+      },
+      sommer: {
+        name: "Sommer",
+        vibe: "Sol & lagune",
+        icon: "☀️",
+        symbol: "☀️",
+        hero: "☀️",
+        sub: "Sommertid • Spotify",
+        meta: "#07202b",
+        swatch: "linear-gradient(135deg, #fde047, #fb923c, #06b6d4)",
+        fx: "sommer",
+      },
+      fest: {
+        name: "Fest",
+        vibe: "Konfetti & kulør",
+        icon: "🎉",
+        symbol: "🎉",
+        hero: "🎉",
+        sub: "Festen er i gang",
+        meta: "#0e0720",
+        swatch: "linear-gradient(135deg, #f472b6, #9333ea, #22d3ee)",
+        fx: "fest",
+      },
+      dance: {
+        name: "Dance party",
+        vibe: "Neon & disco",
+        icon: "🪩",
+        symbol: "🪩",
+        hero: "🪩",
+        sub: "Fuld knald på bassen",
+        meta: "#050410",
+        swatch: "linear-gradient(135deg, #00f5d4, #a855f7, #f43f5e)",
+        fx: "dance",
+      },
+      rock: {
+        name: "Rock",
+        vibe: "Scene & gløder",
+        icon: "🎸",
+        symbol: "🎸",
+        hero: "🎸",
+        sub: "Skru helt op!",
+        meta: "#0b0707",
+        swatch: "linear-gradient(135deg, #f97316, #ef4444, #450a0a)",
+        fx: "rock",
+      },
+      sjov: {
+        name: "Sjov og ballade",
+        vibe: "Spræl & regnbue",
+        icon: "🤪",
+        symbol: "🤪",
+        hero: "🤪",
+        sub: "Sjov & ballade",
+        meta: "#160a2b",
+        swatch: "linear-gradient(135deg, #fde047, #a3e635, #f472b6)",
+        fx: "sjov",
+      },
+      foedselsdag: {
+        name: "Fødselsdag",
+        vibe: "Hurra & balloner",
+        icon: "🎂",
+        symbol: "🎂",
+        hero: "🎂",
+        sub: "Tillykke • Spotify",
+        meta: "#100d24",
+        swatch: "linear-gradient(135deg, #fb7185, #fde047, #38bdf8)",
+        fx: "foedselsdag",
+      },
+      hygge: {
+        name: "Hygge",
+        vibe: "Stearinlys & ro",
+        icon: "🕯️",
+        symbol: "🕯️",
+        hero: "🕯️",
+        sub: "Aftenhygge • Spotify",
+        meta: "#140f0c",
+        swatch: "linear-gradient(135deg, #fde68a, #d97706, #7c3f2c)",
+        fx: "hygge",
+      },
+    };
+
+    let scanner = null;
+    let isHandlingScan = false;
+    let currentTrackId = null;
+    let isPlaying = false;
+    let isSongRevealed = false;
+    let currentThemeId = "default";
+
+    function buildFx(fxType) {
+      const layer = el("fxLayer");
+      layer.innerHTML = "";
+      if (!fxType || fxType === "none") return;
+
+      const addItem = (className, left, size, duration, delay, drift, rot, opacity, color, text) => {
+        const node = document.createElement("span");
+        node.className = `fx-item ${className}`;
+        node.style.left = `${left}%`;
+        node.style.animationDuration = `${duration}s`;
+        node.style.animationDelay = `${delay}s`;
+        node.style.setProperty("--fx-drift", `${drift}px`);
+        node.style.setProperty("--fx-rot", `${rot}deg`);
+        node.style.setProperty("--fx-op", String(opacity));
+        if (color) node.style.color = color;
+        if (size) node.style.fontSize = `${size}px`;
+        if (text) node.textContent = text;
+        layer.appendChild(node);
+        return node;
+      };
+
+      if (fxType === "nytaar") {
+        for (let i = 0; i < 10; i++) {
+          const left = (i * 10 + (i % 3) * 2.5) % 96 + 2;
+          const node = addItem("fx-twinkle", left, 11 + (i % 3) * 4, 2.4 + (i % 4) * 0.7, -(i * 0.9), 0, 0, 0.78, i % 2 ? "#fef08a" : "#e2e8f0", i % 2 ? "✨" : "✦");
+          node.style.top = `${6 + ((i * 19) % 82)}%`;
+        }
+        for (let i = 0; i < 8; i++) {
+          const node = addItem("fx-rise fx-mote", 8 + i * 11, 0, 9 + (i % 4) * 2.2, -(i * 1.4), (i % 2 ? 14 : -14), 0, 0.65, "#fde047", "");
+          node.style.width = node.style.height = `${4 + (i % 3) * 2}px`;
+        }
+      } else if (fxType === "jul") {
+        for (let i = 0; i < 18; i++) {
+          const left = (i * 5.6 + (i % 3) * 1.8) % 96 + 1;
+          addItem("fx-fall", left, 10 + (i % 4) * 4, 8 + (i % 5) * 2.3, -(i * 1.2), (i % 2 ? 32 : -26), 160, 0.72, "#f8fafc", i % 3 === 0 ? "❄" : "•");
+        }
+      } else if (fxType === "sommer") {
+        for (let i = 0; i < 9; i++) {
+          const node = addItem("fx-twinkle", 6 + ((i * 13) % 88), 12 + (i % 3) * 5, 3.6 + (i % 3) * 1.1, -(i * 0.8), 0, 0, 0.52, i % 2 ? "#fde047" : "#67e8f9", i % 3 === 0 ? "✦" : "•");
+          node.style.top = `${8 + ((i * 17) % 78)}%`;
+        }
+        for (let i = 0; i < 6; i++) {
+          addItem("fx-rise fx-mote", 10 + i * 16, 0, 12 + (i % 3) * 2, -(i * 2.1), (i % 2 ? 18 : -18), 0, 0.45, "#fb923c", "");
+        }
+      } else if (fxType === "fest" || fxType === "foedselsdag") {
+        const colors = fxType === "fest"
+          ? ["#f472b6", "#22d3ee", "#fde047", "#a855f7", "#34d399"]
+          : ["#fb7185", "#fde047", "#38bdf8", "#a3e635", "#f472b6"];
+        for (let i = 0; i < 16; i++) {
+          const left = (i * 6.3 + (i % 4)) % 95 + 2;
+          const node = addItem("fx-fall fx-confetti", left, 0, 7.5 + (i % 5) * 1.5, -(i * 0.9), (i % 2 ? 36 : -30), 340, 0.72, colors[i % colors.length], "");
+          node.style.background = colors[i % colors.length];
+        }
+        if (fxType === "foedselsdag") {
+          for (let i = 0; i < 5; i++) {
+            addItem("fx-rise", 9 + i * 20, 22 + (i % 2) * 5, 13 + (i % 3) * 2.5, -(i * 2.6), (i % 2 ? 22 : -18), (i % 2 ? 12 : -12), 0.55, "", "🎈");
+          }
+        }
+      } else if (fxType === "dance") {
+        const colors = ["#00f5d4", "#a855f7", "#f43f5e", "#38bdf8"];
+        for (let i = 0; i < 14; i++) {
+          const node = addItem("fx-twinkle", 4 + ((i * 7.4) % 92), 11 + (i % 3) * 5, 1.4 + (i % 4) * 0.45, -(i * 0.4), 0, 0, 0.75, colors[i % colors.length], i % 2 ? "◆" : "✧");
+          node.style.top = `${5 + ((i * 23) % 86)}%`;
+        }
+      } else if (fxType === "rock") {
+        const colors = ["#ef4444", "#f97316", "#fde047"];
+        for (let i = 0; i < 16; i++) {
+          const left = (i * 6.4 + 2) % 96;
+          const node = addItem("fx-rise fx-ember", left, 0, 5.2 + (i % 4) * 1.4, -(i * 0.8), (i % 2 ? 28 : -24), 0, 0.75, colors[i % colors.length], "");
+          node.style.background = colors[i % colors.length];
+        }
+      } else if (fxType === "sjov") {
+        const icons = ["⭐", "🎉", "♫", "✨", "🎈"];
+        for (let i = 0; i < 12; i++) {
+          addItem("fx-rise", 5 + ((i * 8.5) % 90), 15 + (i % 3) * 4, 8.5 + (i % 4) * 1.8, -(i * 1.3), (i % 2 ? 28 : -28), (i % 2 ? 90 : -90), 0.62, "", icons[i % icons.length]);
+        }
+      } else if (fxType === "hygge") {
+        for (let i = 0; i < 12; i++) {
+          const node = addItem("fx-rise fx-mote", 7 + ((i * 8.2) % 86), 0, 12 + (i % 5) * 2.2, -(i * 1.9), (i % 2 ? 16 : -14), 0, 0.48, i % 2 ? "#fde68a" : "#f59e0b", "");
+          node.style.background = i % 2 ? "#fde68a" : "#f59e0b";
+        }
+      }
+    }
+
+    function applyTheme(themeId, persist = true) {
+      const id = THEMES[themeId] ? themeId : "default";
+      const t = THEMES[id];
+      currentThemeId = id;
+      document.documentElement.dataset.theme = id;
+      if (persist) {
+        try { localStorage.setItem("quiz_theme", id); } catch {}
+      }
+
+      const meta = el("metaThemeColor");
+      if (meta) meta.setAttribute("content", t.meta);
+
+      el("brandSub").textContent = t.sub;
+      el("themeIconApp").textContent = t.icon;
+      el("themeIconLogin").textContent = t.icon;
+      el("themeLabelLogin").textContent = `Tema: ${t.name}`;
+      el("heroVinylSymbol").textContent = t.hero;
+      el("vinylLabelSymbol").textContent = isSongRevealed ? "✓" : t.symbol;
+
+      buildFx(t.fx);
+
+      document.querySelectorAll(".theme-option").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.themeId === id));
+      });
+    }
+
+    function renderThemeGrid() {
+      const grid = el("themeGrid");
+      grid.innerHTML = "";
+      for (const [id, t] of Object.entries(THEMES)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-option";
+        btn.dataset.themeId = id;
+        btn.setAttribute("aria-pressed", String(id === currentThemeId));
+
+        const swatch = document.createElement("span");
+        swatch.className = "theme-swatch";
+        swatch.style.background = t.swatch;
+        swatch.textContent = t.icon;
+
+        const textWrap = document.createElement("span");
+        textWrap.className = "theme-option-text";
+
+        const name = document.createElement("span");
+        name.className = "theme-option-name";
+        name.textContent = t.name;
+
+        const vibe = document.createElement("span");
+        vibe.className = "theme-option-vibe";
+        vibe.textContent = t.vibe;
+
+        textWrap.appendChild(name);
+        textWrap.appendChild(vibe);
+        btn.appendChild(swatch);
+        btn.appendChild(textWrap);
+
+        btn.addEventListener("click", () => {
+          applyTheme(id, true);
+          closeThemeModal();
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function openThemeModal() {
+      el("devicePanel").classList.add("hidden");
+      el("deviceToggleBtn").setAttribute("aria-expanded", "false");
+      el("themeModal").classList.remove("hidden");
+    }
+
+    function closeThemeModal() {
+      el("themeModal").classList.add("hidden");
+    }
+
+    const setStatus = (msg) => { el("status").textContent = msg; };
+    const setLoginStatus = (msg) => { el("loginStatus").textContent = msg; };
+    const setState = (state) => {
+      el("appSection").dataset.state = state;
+      document.body.classList.toggle("is-scanning", state === "scanning");
+    };
+
+    function updatePlayPauseUI() {
+      el("pauseIcon").classList.toggle("hidden", !isPlaying);
+      el("playIcon").classList.toggle("hidden", isPlaying);
+      el("togglePlayBtn").setAttribute("aria-label", isPlaying ? "Pause" : "Fortsæt");
+    }
+
+    function updateDeviceBadge() {
+      const select = el("deviceSelect");
+      const selected = select.options[select.selectedIndex];
+      if (!selected || !select.value) {
+        el("deviceBadgeText").textContent = "Enhed";
+      } else {
+        el("deviceBadgeText").textContent = selected.textContent.replace(" (aktiv)", "");
+      }
+    }
+
+    function randomString(len) {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(len));
+      return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+    }
+
+    async function sha256(str) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    }
+
+    function base64Url(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/=/g, "")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_");
+    }
+
+    function saveTokens(data) {
+      localStorage.setItem("sp_access_token", data.access_token);
+      if (data.refresh_token) localStorage.setItem("sp_refresh_token", data.refresh_token);
+      localStorage.setItem("sp_expires_at", String(Date.now() + data.expires_in * 1000));
+    }
+
+    function clearTokens() {
+      localStorage.removeItem("sp_access_token");
+      localStorage.removeItem("sp_refresh_token");
+      localStorage.removeItem("sp_expires_at");
+    }
+
+    function showLoggedOut() {
+      el("loginSection").classList.remove("hidden");
+      el("appSection").classList.add("hidden");
+      el("devicePanel").classList.add("hidden");
+      el("playerControls").classList.add("hidden");
+      el("revealBox").classList.add("hidden");
+      currentTrackId = null;
+      isPlaying = false;
+      isSongRevealed = false;
+      el("vinylLabelSymbol").textContent = THEMES[currentThemeId].symbol;
+      setState("idle");
+    }
+
+    async function showLoggedIn() {
+      el("loginSection").classList.add("hidden");
+      el("appSection").classList.remove("hidden");
+      await loadDevices();
+    }
+
+    async function startLogin() {
+      setLoginStatus("");
+      const verifier = randomString(64);
+      const state = randomString(16);
+      const challenge = base64Url(await sha256(verifier));
+
+      sessionStorage.setItem("sp_verifier", verifier);
+      sessionStorage.setItem("sp_state", state);
+
+      const params = new URLSearchParams({
+        client_id: CLIENT_ID,
+        response_type: "code",
+        redirect_uri: REDIRECT_URI,
+        code_challenge_method: "S256",
+        code_challenge: challenge,
+        scope: SCOPES,
+        state,
+      });
+
+      window.location.href = `https://accounts.spotify.com/authorize?${params}`;
+    }
+
+    async function handleOAuthCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const error = params.get("error");
+      if (error) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        setLoginStatus(`Spotify-login afbrudt: ${error}`);
+        return;
+      }
+      if (!code) return;
+
+      const returnedState = params.get("state");
+      const expectedState = sessionStorage.getItem("sp_state");
+      const verifier = sessionStorage.getItem("sp_verifier");
+      sessionStorage.removeItem("sp_state");
+      sessionStorage.removeItem("sp_verifier");
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (!verifier || returnedState !== expectedState) {
+        setLoginStatus("Login-tjek fejlede. Prøv at logge ind igen.");
+        return;
+      }
+
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: REDIRECT_URI,
+          code_verifier: verifier,
+        }),
+      });
+
+      if (!res.ok) {
+        setLoginStatus(`Kunne ikke færdiggøre Spotify-login (${res.status}).`);
+        return;
+      }
+      saveTokens(await res.json());
+    }
+
+    async function getValidToken() {
+      const token = localStorage.getItem("sp_access_token");
+      const expiresAt = Number(localStorage.getItem("sp_expires_at") || 0);
+      if (token && Date.now() < expiresAt - 60000) return token;
+
+      const refreshToken = localStorage.getItem("sp_refresh_token");
+      if (!refreshToken) {
+        showLoggedOut();
+        throw new Error("Ikke logget ind.");
+      }
+
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          grant_type: "refresh_token",
+          refresh_token: refreshToken,
+        }),
+      });
+
+      if (!res.ok) {
+        clearTokens();
+        showLoggedOut();
+        throw new Error("Login udløbet – log ind igen.");
+      }
+
+      const data = await res.json();
+      saveTokens(data);
+      return data.access_token;
+    }
+
+    async function spotifyFetch(path, options = {}) {
+      const token = await getValidToken();
+      const headers = { Authorization: `Bearer ${token}`, ...(options.headers || {}) };
+      if (options.body) headers["Content-Type"] = "application/json";
+      return fetch(`https://api.spotify.com/v1${path}`, { ...options, headers });
+    }
+
+    async function loadDevices() {
+      try {
+        const res = await spotifyFetch("/me/player/devices");
+        if (!res.ok) {
+          setStatus(`Kunne ikke hente Spotify-enheder (${res.status})`);
+          setState("error");
+          return;
+        }
+        const { devices = [] } = await res.json();
+        const select = el("deviceSelect");
+        const prev = select.value;
+        select.innerHTML = "";
+
+        const autoOpt = document.createElement("option");
+        autoOpt.value = "";
+        autoOpt.textContent = devices.length
+          ? "Aktiv Spotify-enhed"
+          : "Ingen aktive enheder (åbn Spotify først)";
+        select.appendChild(autoOpt);
+
+        for (const d of devices) {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          opt.textContent = `${d.name}${d.is_active ? " (aktiv)" : ""}`;
+          select.appendChild(opt);
+        }
+
+        if (prev && devices.some((d) => d.id === prev)) select.value = prev;
+        updateDeviceBadge();
+      } catch (err) {
+        setStatus(err.message);
+        setState("error");
+      }
+    }
+
+    async function resolveTrackId(qrText) {
+      const directMatch = qrText.match(SPOTIFY_REGEX);
+      if (directMatch) return directMatch[1];
+
+      const shabamMatch = qrText.match(SHABAM_REGEX);
+      if (!shabamMatch) throw new Error("Kortet ligner ikke et shabam.dk/link-kort");
+
+      const shabamId = shabamMatch[1];
+      const cacheKey = `shabam_map_${shabamId}`;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) return cached;
+
+      const res = await fetch(`/api/resolve?id=${encodeURIComponent(shabamId)}`);
+      if (!res.ok) throw new Error(`Kunne ikke slå sangen op (${res.status})`);
+
+      const { trackId } = await res.json();
+      localStorage.setItem(cacheKey, trackId);
+      return trackId;
+    }
+
+    function deviceQuery() {
+      const deviceId = el("deviceSelect").value;
+      return deviceId ? `?device_id=${encodeURIComponent(deviceId)}` : "";
+    }
+
+    async function playTrack(trackId) {
+      const res = await spotifyFetch(`/me/player/play${deviceQuery()}`, {
+        method: "PUT",
+        body: JSON.stringify({ uris: [`spotify:track:${trackId}`], position_ms: 0 }),
+      });
+
+      if (res.status === 404) {
+        throw new Error("Ingen aktiv Spotify-enhed fundet");
+      }
+      if (res.status === 403) {
+        throw new Error("Afspilning afvist – tjek Premium og scopes");
+      }
+      if (!res.ok && res.status !== 204) {
+        throw new Error(`Spotify-fejl (${res.status})`);
+      }
+    }
+
+    async function restartTrack() {
+      if (!currentTrackId) return;
+      try {
+        await playTrack(currentTrackId);
+        isPlaying = true;
+        updatePlayPauseUI();
+        setState("playing");
+        setStatus("Starter forfra...");
+      } catch (err) {
+        setStatus(err.message);
+        setState("error");
+      }
+    }
+
+    async function togglePlayPause() {
+      if (!currentTrackId) return;
+      try {
+        const endpoint = isPlaying ? "/me/player/pause" : "/me/player/play";
+        const res = await spotifyFetch(`${endpoint}${deviceQuery()}`, { method: "PUT" });
+        if (!res.ok && res.status !== 204) {
+          throw new Error(`Kunne ikke skifte pause/afspil (${res.status})`);
+        }
+        isPlaying = !isPlaying;
+        updatePlayPauseUI();
+        setState(isPlaying ? "playing" : "paused");
+        setStatus(isPlaying ? "Afspiller skjult – gæt løs!" : "Sat på pause");
+      } catch (err) {
+        setStatus(err.message);
+        setState("error");
+      }
+    }
+
+    async function revealSong() {
+      if (!currentTrackId) return;
+      const requestedId = currentTrackId;
+      el("revealBtnText").textContent = "Henter...";
+
+      try {
+        const res = await spotifyFetch(`/tracks/${encodeURIComponent(requestedId)}`);
+        if (!res.ok) throw new Error(`Kunne ikke hente sanginfo (${res.status})`);
+        const track = await res.json();
+        if (currentTrackId !== requestedId) return;
+
+        el("songYear").textContent = (track.album?.release_date || "").slice(0, 4) || "????";
+        el("songTitle").textContent = track.name || "Ukendt titel";
+        el("songArtist").textContent = (track.artists || []).map((a) => a.name).join(", ");
+
+        const coverEl = el("songCover");
+        const coverUrl = track.album?.images?.[0]?.url || "";
+        if (coverUrl.startsWith("https://")) {
+          coverEl.src = coverUrl;
+          coverEl.classList.remove("hidden");
+        } else {
+          coverEl.removeAttribute("src");
+          coverEl.classList.add("hidden");
+        }
+
+        const box = el("revealBox");
+        box.classList.remove("hidden", "is-revealed");
+        void box.offsetWidth;
+        box.classList.add("is-revealed");
+
+        isSongRevealed = true;
+        el("vinylLabelSymbol").textContent = "✓";
+        el("revealBtn").classList.add("revealed");
+        el("revealBtnText").textContent = "Afsløret";
+      } catch (err) {
+        el("revealBtnText").textContent = "Afslør sang";
+        setStatus(err.message);
+        setState("error");
+      }
+    }
+
+    async function stopScanner() {
+      if (scanner && scanner.isScanning) {
+        try { await scanner.stop(); } catch {}
+        try { scanner.clear(); } catch {}
+      }
+      el("scannerStage").classList.add("hidden");
+      el("vinylStage").classList.remove("hidden");
+      el("scanBtn").classList.remove("hidden");
+    }
+
+    async function startScanner() {
+      el("devicePanel").classList.add("hidden");
+      el("deviceToggleBtn").setAttribute("aria-expanded", "false");
+      el("vinylStage").classList.add("hidden");
+      el("scannerStage").classList.remove("hidden");
+      el("scanBtn").classList.add("hidden");
+      setState("scanning");
+      setStatus("Ret kameraet mod QR-koden");
+
+      if (!scanner) scanner = new Html5Qrcode("reader");
+
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: (w, h) => {
+              const s = Math.floor(Math.min(w, h) * 0.72);
+              return { width: s, height: s };
+            },
+          },
+          onScanSuccess,
+          () => {}
+        );
+      } catch {
+        setStatus("Tjek kameratilladelser og HTTPS");
+        setState("error");
+        await stopScanner();
+      }
+    }
+
+    async function onScanSuccess(qrText) {
+      if (isHandlingScan) return;
+      isHandlingScan = true;
+      await stopScanner();
+
+      currentTrackId = null;
+      isPlaying = false;
+      isSongRevealed = false;
+      el("playerControls").classList.add("hidden");
+      el("revealBox").classList.add("hidden");
+      el("songCover").removeAttribute("src");
+      el("songCover").classList.add("hidden");
+      el("vinylLabelSymbol").textContent = THEMES[currentThemeId].symbol;
+      el("revealBtn").classList.remove("revealed");
+      el("revealBtnText").textContent = "Afslør sang";
+
+      setState("loading");
+      setStatus("Finder sangen skjult...");
+
+      try {
+        const trackId = await resolveTrackId(qrText);
+        await playTrack(trackId);
+        currentTrackId = trackId;
+        isPlaying = true;
+        updatePlayPauseUI();
+        el("playerControls").classList.remove("hidden");
+        setState("playing");
+        setStatus("Afspiller skjult – gæt løs!");
+      } catch (err) {
+        setStatus(err.message);
+        setState("error");
+      } finally {
+        isHandlingScan = false;
+      }
+    }
+
+    el("loginBtn").addEventListener("click", startLogin);
+    el("logoutBtn").addEventListener("click", async () => {
+      await stopScanner();
+      clearTokens();
+      showLoggedOut();
+    });
+    el("deviceToggleBtn").addEventListener("click", () => {
+      const panel = el("devicePanel");
+      const open = panel.classList.toggle("hidden") === false;
+      el("deviceToggleBtn").setAttribute("aria-expanded", String(open));
+    });
+    el("deviceSelect").addEventListener("change", updateDeviceBadge);
+    el("refreshDevicesBtn").addEventListener("click", loadDevices);
+    el("scanBtn").addEventListener("click", startScanner);
+    el("stopScanBtn").addEventListener("click", async () => {
+      await stopScanner();
+      setState(currentTrackId ? (isPlaying ? "playing" : "paused") : "idle");
+      setStatus(currentTrackId ? (isPlaying ? "Afspiller skjult – gæt løs!" : "Sat på pause") : "Klar til at scanne et kort");
+    });
+    el("restartBtn").addEventListener("click", restartTrack);
+    el("togglePlayBtn").addEventListener("click", togglePlayPause);
+    el("revealBtn").addEventListener("click", revealSong);
+
+    el("themeBtnLogin").addEventListener("click", openThemeModal);
+    el("themeBtnApp").addEventListener("click", openThemeModal);
+    el("themeBackdrop").addEventListener("click", closeThemeModal);
+    el("themeCloseBtn").addEventListener("click", closeThemeModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeThemeModal();
+    });
+
+    (async () => {
+      const initialTheme = localStorage.getItem("quiz_theme") || "default";
+      renderThemeGrid();
+      applyTheme(initialTheme, false);
+
+      await handleOAuthCallback();
+      if (localStorage.getItem("sp_access_token")) {
+        await showLoggedIn();
+      } else {
+        showLoggedOut();
+      }
+    })();
+  </script>
+</body>
+</html>
