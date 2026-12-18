@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Musikquiz – Skjult Spotify-afspiller</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+    }
+    main { width: 100%; max-width: 420px; text-align: center; }
+    h1 { font-size: 1.4rem; margin: 8px 0 18px; }
+    .card {
+      background: #1e1e1e;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    button, select {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+    }
+    button { cursor: pointer; background: #1db954; color: #0b0b0b; }
+    button.secondary { background: #333; color: #fff; }
+    button.reveal { background: #f59e0b; color: #111; }
+    select { background: #2a2a2a; color: #fff; font-weight: 500; }
+    #reader { margin-top: 12px; border-radius: 10px; overflow: hidden; }
+    #status { min-height: 24px; color: #cfcfcf; font-size: 0.95rem; margin: 10px 0 0; }
+    #revealBox {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #282828;
+    }
+    #songYear { font-size: 2rem; font-weight: 800; color: #1db954; }
+    #songTitle { font-size: 1.15rem; font-weight: 700; margin-top: 6px; }
+    #songArtist { color: #bbb; margin-top: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Skjult Musikquiz</h1>
+
+    <section id="loginSection" class="card">
+      <p>Log ind med Spotify Premium for at afspille kortene uden at afsløre sangen.</p>
+      <button id="loginBtn">Log ind med Spotify</button>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div class="card">
+        <label for="deviceSelect">Afspil på enhed (vælg gerne højttaler/PC)</label>
+        <select id="deviceSelect">
+          <option value="">Aktiv Spotify-enhed</option>
+        </select>
+        <button id="refreshDevicesBtn" class="secondary">Opdater enheder</button>
+      </div>
+
+      <div class="card">
+        <button id="scanBtn">Scan næste kort</button>
+        <button id="stopScanBtn" class="secondary hidden">Luk kamera</button>
+        <div id="reader"></div>
+        <p id="status">Klar til at scanne et kort.</p>
+      </div>
+
+      <div id="playerControls" class="card hidden">
+        <button id="togglePlayBtn">Pause</button>
+        <button id="revealBtn" class="reveal">Afslør sang</button>
+        <div id="revealBox" class="hidden">
+          <div id="songYear"></div>
+          <div id="songTitle"></div>
+          <div id="songArtist"></div>
+        </div>
+      </div>
+
+      <button id="logoutBtn" class="secondary">Log ud</button>
+    </section>
+  </main>
+
+  <script>
+    const CLIENT_ID = "INDSÆT_DIT_SPOTIFY_CLIENT_ID";
+    const REDIRECT_URI = window.location.origin + window.location.pathname;
+    const SCOPES = "user-read-playback-state user-modify-playback-state";
+
+    const SHABAM_REGEX = /shabam\.dk\/link\/([A-Za-z0-9_-]+)/i;
+    const SPOTIFY_REGEX = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]+)/i;
+
+    const el = (id) => document.getElementById(id);
+    let scanner = null;
+    let isHandlingScan = false;
+    let currentTrackId = null;
+    let isPlaying = false;
+
+    const setStatus = (msg) => { el("status").textContent = msg; };
+
+    function randomString(len) {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(len));
+      return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+    }
+
+    async function sha256(str) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    }
+
+    function base64Url(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/=/g, "")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_");
+    }
+
+    function saveTokens(data) {
+      localStorage.setItem("sp_access_token", data.access_token);
+      if (data.refresh_token) localStorage.setItem("sp_refresh_token", data.refresh_token);
+      localStorage.setItem("sp_expires_at", String(Date.now() + data.expires_in * 1000));
+    }
+
+    function clearTokens() {
+      localStorage.removeItem("sp_access_token");
+      localStorage.removeItem("sp_refresh_token");
+      localStorage.removeItem("sp_expires_at");
+    }
+
+    function showLoggedOut() {
+      el("loginSection").classList.remove("hidden");
+      el("appSection").classList.add("hidden");
+    }
+
+    async function showLoggedIn() {
+      el("loginSection").classList.add("hidden");
+      el("appSection").classList.remove("hidden");
+      await loadDevices();
+    }
+
+    async function startLogin() {
+      const verifier = randomString(64);
+      const state = randomString(16);
+      const challenge = base64Url(await sha256(verifier));
+
+      sessionStorage.setItem("sp_verifier", verifier);
+      sessionStorage.setItem("sp_state", state);
+
+      const params = new URLSearchParams({
+        client_id: CLIENT_ID,
+        response_type: "code",
+        redirect_uri: REDIRECT_URI,
+        code_challenge_method: "S256",
+        code_challenge: challenge,
+        scope: SCOPES,
+        state,
+      });
+
+      window.location.href = `https://accounts.spotify.com/authorize?${params}`;
+    }
+
+    async function handleOAuthCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const error = params.get("error");
+      if (error) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        setStatus(`Spotify-login afbrudt: ${error}`);
+        return;
+      }
+      if (!code) return;
+
+      const returnedState = params.get("state");
+      const expectedState = sessionStorage.getItem("sp_state");
+      const verifier = sessionStorage.getItem("sp_verifier");
+      sessionStorage.removeItem("sp_state");
+      sessionStorage.removeItem("sp_verifier");
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (!verifier || returnedState !== expectedState) {
+        alert("Login-tjek fejlede. Prøv at logge ind igen.");
+        return;
+      }
+
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: REDIRECT_URI,
+          code_verifier: verifier,
+        }),
+      });
+
+      if (!res.ok) {
+        alert("Kunne ikke færdiggøre Spotify-login.");
+        return;
+      }
+      saveTokens(await res.json());
+    }
+
+    async function getValidToken() {
+      const token = localStorage.getItem("sp_access_token");
+      const expiresAt = Number(localStorage.getItem("sp_expires_at") || 0);
+      if (token && Date.now() < expiresAt - 60000) return token;
+
+      const refreshToken = localStorage.getItem("sp_refresh_token");
+      if (!refreshToken) {
+        showLoggedOut();
+        throw new Error("Ikke logget ind.");
+      }
+
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          grant_type: "refresh_token",
+          refresh_token: refreshToken,
+        }),
+      });
+
+      if (!res.ok) {
+        clearTokens();
+        showLoggedOut();
+        throw new Error("Login udløbet – log ind igen.");
+      }
+
+      const data = await res.json();
+      saveTokens(data);
+      return data.access_token;
+    }
+
+    async function spotifyFetch(path, options = {}) {
+      const token = await getValidToken();
+      const headers = { Authorization: `Bearer ${token}`, ...(options.headers || {}) };
+      if (options.body) headers["Content-Type"] = "application/json";
+      return fetch(`https://api.spotify.com/v1${path}`, { ...options, headers });
+    }
+
+    async function loadDevices() {
+      try {
+        const res = await spotifyFetch("/me/player/devices");
+        if (!res.ok) {
+          setStatus("Kunne ikke hente Spotify-enheder.");
+          return;
+        }
+        const { devices = [] } = await res.json();
+        const select = el("deviceSelect");
+        const prev = select.value;
+        select.innerHTML = "";
+
+        const autoOpt = document.createElement("option");
+        autoOpt.value = "";
+        autoOpt.textContent = devices.length
+          ? "Aktiv Spotify-enhed"
+          : "Ingen aktive enheder (åbn Spotify først)";
+        select.appendChild(autoOpt);
+
+        for (const d of devices) {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          opt.textContent = `${d.name}${d.is_active ? " (aktiv)" : ""}`;
+          select.appendChild(opt);
+        }
+
+        if (prev && devices.some((d) => d.id === prev)) select.value = prev;
+      } catch (err) {
+        setStatus(err.message);
+      }
+    }
+
+    async function resolveTrackId(qrText) {
+      const directMatch = qrText.match(SPOTIFY_REGEX);
+      if (directMatch) return directMatch[1];
+
+      const shabamMatch = qrText.match(SHABAM_REGEX);
+      if (!shabamMatch) throw new Error("Kortet ligner ikke et shabam.dk/link-kort.");
+
+      const shabamId = shabamMatch[1];
+      const cacheKey = `shabam_map_${shabamId}`;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) return cached;
+
+      const res = await fetch(`/api/resolve?id=${encodeURIComponent(shabamId)}`);
+      if (!res.ok) throw new Error(`Kunne ikke slå sangen op (${res.status}).`);
+
+      const { trackId } = await res.json();
+      localStorage.setItem(cacheKey, trackId);
+      return trackId;
+    }
+
+    function deviceQuery() {
+      const deviceId = el("deviceSelect").value;
+      return deviceId ? `?device_id=${encodeURIComponent(deviceId)}` : "";
+    }
+
+    async function playTrack(trackId) {
+      const res = await spotifyFetch(`/me/player/play${deviceQuery()}`, {
+        method: "PUT",
+        body: JSON.stringify({ uris: [`spotify:track:${trackId}`] }),
+      });
+
+      if (res.status === 404) {
+        throw new Error("Ingen aktiv Spotify-enhed fundet. Åbn Spotify på højttaleren/enheden og tryk Opdater enheder.");
+      }
+      if (res.status === 403) {
+        throw new Error("Afspilning afvist. Tjek Spotify Premium og din apps testbrugere.");
+      }
+      if (!res.ok && res.status !== 204) {
+        throw new Error(`Spotify-fejl (${res.status}).`);
+      }
+    }
+
+    async function togglePlayPause() {
+      if (!currentTrackId) return;
+      try {
+        const endpoint = isPlaying ? "/me/player/pause" : "/me/player/play";
+        const res = await spotifyFetch(`${endpoint}${deviceQuery()}`, { method: "PUT" });
+        if (!res.ok && res.status !== 204) {
+          throw new Error(`Kunne ikke skifte pause/afspil (${res.status}).`);
+        }
+        isPlaying = !isPlaying;
+        el("togglePlayBtn").textContent = isPlaying ? "Pause" : "Fortsæt";
+        setStatus(isPlaying ? "Sang afspilles skjult..." : "Sat på pause.");
+      } catch (err) {
+        setStatus(err.message);
+      }
+    }
+
+    async function revealSong() {
+      if (!currentTrackId) return;
+      try {
+        const res = await spotifyFetch(`/tracks/${encodeURIComponent(currentTrackId)}`);
+        if (!res.ok) throw new Error(`Kunne ikke hente sanginfo (${res.status}).`);
+        const track = await res.json();
+
+        el("songYear").textContent = (track.album?.release_date || "").slice(0, 4);
+        el("songTitle").textContent = track.name || "Ukendt titel";
+        el("songArtist").textContent = (track.artists || []).map((a) => a.name).join(", ");
+        el("revealBox").classList.remove("hidden");
+      } catch (err) {
+        setStatus(err.message);
+      }
+    }
+
+    async function stopScanner() {
+      if (scanner && scanner.isScanning) {
+        try { await scanner.stop(); } catch {}
+        try { scanner.clear(); } catch {}
+      }
+      el("stopScanBtn").classList.add("hidden");
+      el("scanBtn").classList.remove("hidden");
+    }
+
+    async function startScanner() {
+      el("revealBox").classList.add("hidden");
+      el("scanBtn").classList.add("hidden");
+      el("stopScanBtn").classList.remove("hidden");
+      setStatus("Ret kameraet mod QR-koden...");
+
+      if (!scanner) scanner = new Html5Qrcode("reader");
+
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          onScanSuccess,
+          () => {}
+        );
+      } catch {
+        setStatus("Kunne ikke starte kamera. Tjek kameratilladelser og HTTPS.");
+        await stopScanner();
+      }
+    }
+
+    async function onScanSuccess(qrText) {
+      if (isHandlingScan) return;
+      isHandlingScan = true;
+      await stopScanner();
+
+      el("playerControls").classList.add("hidden");
+      el("revealBox").classList.add("hidden");
+      setStatus("Henter sang skjult...");
+
+      try {
+        const trackId = await resolveTrackId(qrText);
+        await playTrack(trackId);
+        currentTrackId = trackId;
+        isPlaying = true;
+        el("togglePlayBtn").textContent = "Pause";
+        el("playerControls").classList.remove("hidden");
+        setStatus("Sang afspilles skjult – gæt løs!");
+      } catch (err) {
+        setStatus(err.message);
+      } finally {
+        isHandlingScan = false;
+      }
+    }
+
+    el("loginBtn").addEventListener("click", startLogin);
+    el("logoutBtn").addEventListener("click", () => { clearTokens(); showLoggedOut(); });
+    el("refreshDevicesBtn").addEventListener("click", loadDevices);
+    el("scanBtn").addEventListener("click", startScanner);
+    el("stopScanBtn").addEventListener("click", () => { stopScanner(); setStatus("Kamera lukket."); });
+    el("togglePlayBtn").addEventListener("click", togglePlayPause);
+    el("revealBtn").addEventListener("click", revealSong);
+
+    (async () => {
+      await handleOAuthCallback();
+      if (localStorage.getItem("sp_access_token")) {
+        await showLoggedIn();
+      } else {
+        showLoggedOut();
+      }
+    })();
+  </script>
+</body>
+</html>
